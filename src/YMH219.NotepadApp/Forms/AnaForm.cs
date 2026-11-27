@@ -58,6 +58,13 @@ public partial class AnaForm : Form
         tsbSil.Click += (_, _) => SeciliNotuSil();
         btnSil.Click += (_, _) => SeciliNotuSil();
 
+        menuDisaAktarTxt.Click += (_, _) => SeciliNotuTxtOlarakDisaAktar();
+        tsbDisaAktarTxt.Click += (_, _) => SeciliNotuTxtOlarakDisaAktar();
+        btnDisaAktarTxt.Click += (_, _) => SeciliNotuTxtOlarakDisaAktar();
+
+        menuIceAktarTxt.Click += (_, _) => TxtDosyasindanIceAktar();
+        tsbIceAktarTxt.Click += (_, _) => TxtDosyasindanIceAktar();
+
         menuOtomatikKaydet.CheckedChanged += (_, _) => OtomatikKayitDurumunuEsitle(menuOtomatikKaydet.Checked);
         tsbOtomatikKaydet.CheckedChanged += (_, _) => OtomatikKayitDurumunuEsitle(tsbOtomatikKaydet.Checked);
 
@@ -500,6 +507,112 @@ public partial class AnaForm : Form
             : metin.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
 
         lblKarakterSayisi.Text = $"{karakter} karakter | {kelime} kelime";
+    }
+
+    private void SeciliNotuTxtOlarakDisaAktar()
+    {
+        if (string.IsNullOrWhiteSpace(txtBaslik.Text))
+        {
+            MessageBox.Show(
+                "Dışa aktarmak için listeden bir not seçin veya not başlığı girin.",
+                "Dışa Aktarma",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            return;
+        }
+
+        if (_seciliNot is null || _degisiklikVar)
+        {
+            if (!AktifNotuKaydet(kullaniciBildirimiGoster: false))
+            {
+                return;
+            }
+        }
+
+        if (_seciliNot is null)
+        {
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Notu Düz Metin (.txt) Olarak Dışa Aktar",
+            Filter = "Metin Dosyaları (*.txt)|*.txt|Tüm Dosyalar (*.*)|*.*",
+            DefaultExt = "txt",
+            FileName = $"{GuvenliDosyaAdi(_seciliNot.Baslik)}.txt"
+        };
+
+        if (dialog.ShowDialog() != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            NotYoneticisi.MetinOlarakDisaAktar(_seciliNot, dialog.FileName);
+            lblDurum.Text = $"Not dışa aktarıldı: {Path.GetFileName(dialog.FileName)}";
+            MessageBox.Show(
+                $"Not başarıyla düz metin olarak dışa aktarıldı:\n{dialog.FileName}",
+                "Dışa Aktarma Tamamlandı",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            MessageBox.Show(
+                $"Metin dosyası yazılırken hata oluştu:\n{ex.Message}",
+                "Dışa Aktarma Hatası",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    private void TxtDosyasindanIceAktar()
+    {
+        if (!KaydedilmemisDegisiklikleriSor())
+        {
+            return;
+        }
+
+        using var dialog = new OpenFileDialog
+        {
+            Title = "Düz Metin (.txt) Dosyasından Not İçe Aktar",
+            Filter = "Metin Dosyaları (*.txt)|*.txt|Tüm Dosyalar (*.*)|*.*"
+        };
+
+        if (dialog.ShowDialog() != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            Not iceAktarilan = _yonetici.MetinDosyasindanIceAktar(dialog.FileName);
+            if (OtomatikKayitAktif)
+            {
+                DiskeKaydetGuvenli();
+            }
+
+            KategorileriDoldur();
+            ListeyiYenile(iceAktarilan.Id);
+            NotuEditoreYukle(iceAktarilan);
+            lblDurum.Text = $"'{iceAktarilan.Baslik}' metin dosyasından içe aktarıldı.";
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            MessageBox.Show(
+                $"Metin dosyası okunurken hata oluştu:\n{ex.Message}",
+                "İçe Aktarma Hatası",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    private static string GuvenliDosyaAdi(string hamAd)
+    {
+        char[] gecersizKarakterler = Path.GetInvalidFileNameChars();
+        string temiz = new(hamAd.Select(c => gecersizKarakterler.Contains(c) ? '_' : c).ToArray());
+        return string.IsNullOrWhiteSpace(temiz) ? "not" : temiz;
     }
 
     private void AnaForm_FormClosing(object? sender, FormClosingEventArgs e)
