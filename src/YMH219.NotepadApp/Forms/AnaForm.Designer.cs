@@ -315,11 +315,11 @@ partial class AnaForm
         // SplitContainer
         // 
         splitContainerAna.Dock = DockStyle.Fill;
-        splitContainerAna.Size = new Size(1060, 560);
+        splitContainerAna.Size = new Size(1120, 580);
         splitContainerAna.FixedPanel = FixedPanel.Panel1;
-        splitContainerAna.Panel1MinSize = 250;
-        splitContainerAna.Panel2MinSize = 420;
-        splitContainerAna.SplitterDistance = 310;
+        splitContainerAna.Panel1MinSize = 280;
+        splitContainerAna.Panel2MinSize = 440;
+        splitContainerAna.SplitterDistance = 350;
         splitContainerAna.SplitterWidth = 5;
         splitContainerAna.BackColor = Color.FromArgb(226, 232, 240);
 
@@ -457,7 +457,7 @@ partial class AnaForm
         btnKaydet.FlatStyle = FlatStyle.Flat;
         btnKaydet.FlatAppearance.BorderSize = 0;
         btnKaydet.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        btnKaydet.Size = new Size(150, 34);
+        btnKaydet.Size = new Size(185, 36);
         btnKaydet.Margin = new Padding(8, 0, 0, 0);
         btnKaydet.Cursor = Cursors.Hand;
 
@@ -467,7 +467,7 @@ partial class AnaForm
         btnYeniNot.FlatStyle = FlatStyle.Flat;
         btnYeniNot.FlatAppearance.BorderSize = 0;
         btnYeniNot.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        btnYeniNot.Size = new Size(110, 34);
+        btnYeniNot.Size = new Size(110, 36);
         btnYeniNot.Margin = new Padding(8, 0, 0, 0);
         btnYeniNot.Cursor = Cursors.Hand;
 
@@ -477,7 +477,7 @@ partial class AnaForm
         btnSil.FlatStyle = FlatStyle.Flat;
         btnSil.FlatAppearance.BorderSize = 0;
         btnSil.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        btnSil.Size = new Size(125, 34);
+        btnSil.Size = new Size(130, 36);
         btnSil.Margin = new Padding(8, 0, 0, 0);
         btnSil.Cursor = Cursors.Hand;
 
@@ -487,7 +487,7 @@ partial class AnaForm
         btnDisaAktarTxt.FlatStyle = FlatStyle.Flat;
         btnDisaAktarTxt.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
         btnDisaAktarTxt.Font = new Font("Segoe UI", 9.5F);
-        btnDisaAktarTxt.Size = new Size(135, 34);
+        btnDisaAktarTxt.Size = new Size(140, 36);
         btnDisaAktarTxt.Margin = new Padding(0);
         btnDisaAktarTxt.Cursor = Cursors.Hand;
 
@@ -523,8 +523,8 @@ partial class AnaForm
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(1060, 660);
-        MinimumSize = new Size(820, 520);
+        ClientSize = new Size(1120, 680);
+        MinimumSize = new Size(860, 540);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "YMH 219 — Not Defteri Uygulaması";
         MainMenuStrip = menuStripAna;
