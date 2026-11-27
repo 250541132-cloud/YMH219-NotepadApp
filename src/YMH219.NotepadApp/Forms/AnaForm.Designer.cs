@@ -315,6 +315,7 @@ partial class AnaForm
         // SplitContainer
         // 
         splitContainerAna.Dock = DockStyle.Fill;
+        splitContainerAna.Size = new Size(1060, 560);
         splitContainerAna.FixedPanel = FixedPanel.Panel1;
         splitContainerAna.Panel1MinSize = 250;
         splitContainerAna.Panel2MinSize = 420;
