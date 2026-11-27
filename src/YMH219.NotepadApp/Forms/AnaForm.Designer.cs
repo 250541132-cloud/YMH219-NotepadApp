@@ -1,3 +1,5 @@
+#nullable enable
+
 namespace YMH219.NotepadApp.Forms;
 
 partial class AnaForm
