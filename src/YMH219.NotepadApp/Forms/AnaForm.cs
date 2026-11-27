@@ -65,6 +65,33 @@ public partial class AnaForm : Form
         menuIceAktarTxt.Click += (_, _) => TxtDosyasindanIceAktar();
         tsbIceAktarTxt.Click += (_, _) => TxtDosyasindanIceAktar();
 
+        // Biçimlendirme ve arama/filtreleme olayları
+        menuKalin.Click += (_, _) => SeciliMetinStiliniDegistir(FontStyle.Bold);
+        tsbKalin.Click += (_, _) => SeciliMetinStiliniDegistir(FontStyle.Bold);
+
+        menuItalik.Click += (_, _) => SeciliMetinStiliniDegistir(FontStyle.Italic);
+        tsbItalik.Click += (_, _) => SeciliMetinStiliniDegistir(FontStyle.Italic);
+
+        menuAltiCizili.Click += (_, _) => SeciliMetinStiliniDegistir(FontStyle.Underline);
+        tsbAltiCizili.Click += (_, _) => SeciliMetinStiliniDegistir(FontStyle.Underline);
+
+        menuYaziTipi.Click += (_, _) => YaziTipiSec();
+        tsbYaziTipi.Click += (_, _) => YaziTipiSec();
+
+        menuMetinRengi.Click += (_, _) => MetinRengiSec();
+        tsbMetinRengi.Click += (_, _) => MetinRengiSec();
+
+        menuAramayaOdaklan.Click += (_, _) =>
+        {
+            txtArama.Focus();
+            txtArama.SelectAll();
+        };
+        menuFiltreTemizle.Click += (_, _) => FiltreleriTemizle();
+
+        txtArama.TextChanged += (_, _) => FiltreUygula();
+        cmbKategoriFiltre.SelectedIndexChanged += (_, _) => FiltreUygula();
+        rtbIcerik.SelectionChanged += (_, _) => BicimButonlariniGuncelle();
+
         menuOtomatikKaydet.CheckedChanged += (_, _) => OtomatikKayitDurumunuEsitle(menuOtomatikKaydet.Checked);
         tsbOtomatikKaydet.CheckedChanged += (_, _) => OtomatikKayitDurumunuEsitle(tsbOtomatikKaydet.Checked);
 
@@ -613,6 +640,100 @@ public partial class AnaForm : Form
         char[] gecersizKarakterler = Path.GetInvalidFileNameChars();
         string temiz = new(hamAd.Select(c => gecersizKarakterler.Contains(c) ? '_' : c).ToArray());
         return string.IsNullOrWhiteSpace(temiz) ? "not" : temiz;
+    }
+
+    private void FiltreUygula()
+    {
+        if (_formGuncelleniyor)
+        {
+            return;
+        }
+
+        ListeyiYenile(_seciliNot?.Id);
+        if (!string.IsNullOrWhiteSpace(txtArama.Text) ||
+            (cmbKategoriFiltre.SelectedIndex > 0))
+        {
+            lblDurum.Text = $"Filtre uygulandı: {lstNotlar.Items.Count} not listeleniyor.";
+        }
+    }
+
+    private void FiltreleriTemizle()
+    {
+        _formGuncelleniyor = true;
+        try
+        {
+            txtArama.Clear();
+            if (cmbKategoriFiltre.Items.Count > 0)
+            {
+                cmbKategoriFiltre.SelectedIndex = 0;
+            }
+        }
+        finally
+        {
+            _formGuncelleniyor = false;
+        }
+
+        ListeyiYenile(_seciliNot?.Id);
+        lblDurum.Text = "Arama ve kategori filtreleri temizlendi.";
+    }
+
+    private void SeciliMetinStiliniDegistir(FontStyle hedefStil)
+    {
+        Font mevcutYaziTipi = rtbIcerik.SelectionFont ?? rtbIcerik.Font;
+        FontStyle yeniStil = mevcutYaziTipi.Style.HasFlag(hedefStil)
+            ? mevcutYaziTipi.Style & ~hedefStil
+            : mevcutYaziTipi.Style | hedefStil;
+
+        rtbIcerik.SelectionFont = new Font(mevcutYaziTipi, yeniStil);
+        rtbIcerik.Focus();
+        BicimButonlariniGuncelle();
+        EditorIcerigiDegisti(rtbIcerik, EventArgs.Empty);
+    }
+
+    private void YaziTipiSec()
+    {
+        using var dialog = new FontDialog
+        {
+            Font = rtbIcerik.SelectionFont ?? rtbIcerik.Font,
+            ShowEffects = true
+        };
+
+        if (dialog.ShowDialog() == DialogResult.OK)
+        {
+            rtbIcerik.SelectionFont = dialog.Font;
+            BicimButonlariniGuncelle();
+            EditorIcerigiDegisti(rtbIcerik, EventArgs.Empty);
+        }
+    }
+
+    private void MetinRengiSec()
+    {
+        using var dialog = new ColorDialog
+        {
+            Color = rtbIcerik.SelectionColor
+        };
+
+        if (dialog.ShowDialog() == DialogResult.OK)
+        {
+            rtbIcerik.SelectionColor = dialog.Color;
+            EditorIcerigiDegisti(rtbIcerik, EventArgs.Empty);
+        }
+    }
+
+    private void BicimButonlariniGuncelle()
+    {
+        Font? seciliYaziTipi = rtbIcerik.SelectionFont;
+        bool kalin = seciliYaziTipi?.Bold ?? false;
+        bool italik = seciliYaziTipi?.Italic ?? false;
+        bool altiCizili = seciliYaziTipi?.Underline ?? false;
+
+        tsbKalin.Checked = kalin;
+        tsbItalik.Checked = italik;
+        tsbAltiCizili.Checked = altiCizili;
+
+        menuKalin.Checked = kalin;
+        menuItalik.Checked = italik;
+        menuAltiCizili.Checked = altiCizili;
     }
 
     private void AnaForm_FormClosing(object? sender, FormClosingEventArgs e)
